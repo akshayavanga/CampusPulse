@@ -1,0 +1,149 @@
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react';
+
+interface BaseFieldProps {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: string;
+  rightMeta?: ReactNode;
+}
+
+const INPUT_BASE =
+  'mt-1.5 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
+
+function borderClasses(hasError: boolean): string {
+  return hasError
+    ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
+    : 'border-slate-300 focus:border-indigo-600 focus:ring-indigo-600/20';
+}
+
+function FieldLabelRow({
+  id,
+  label,
+  required,
+  rightMeta,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  rightMeta?: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <label htmlFor={id} className="block text-xs font-medium text-slate-700">
+        {label}
+        {required ? <span className="ml-0.5 text-red-600" aria-hidden="true">*</span> : null}
+      </label>
+      {rightMeta ? <div className="text-xs text-slate-500">{rightMeta}</div> : null}
+    </div>
+  );
+}
+
+function FieldFeedback({ id, error, hint }: { id: string; error?: string; hint?: string }) {
+  if (error) {
+    return (
+      <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-red-600">
+        {error}
+      </p>
+    );
+  }
+  if (hint) {
+    return (
+      <p id={`${id}-hint`} className="mt-1.5 text-xs text-slate-500">
+        {hint}
+      </p>
+    );
+  }
+  return null;
+}
+
+export function InputField({
+  id,
+  label,
+  error,
+  hint,
+  rightMeta,
+  required,
+  className = '',
+  ...rest
+}: BaseFieldProps & InputHTMLAttributes<HTMLInputElement>) {
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  return (
+    <div>
+      <FieldLabelRow id={id} label={label} required={required} rightMeta={rightMeta} />
+      <input
+        id={id}
+        required={required}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
+        className={`${INPUT_BASE} h-10 ${borderClasses(Boolean(error))} ${className}`}
+        {...rest}
+      />
+      <FieldFeedback id={id} error={error} hint={hint} />
+    </div>
+  );
+}
+
+export function TextareaField({
+  id,
+  label,
+  error,
+  hint,
+  rightMeta,
+  required,
+  rows = 4,
+  className = '',
+  ...rest
+}: BaseFieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  return (
+    <div>
+      <FieldLabelRow id={id} label={label} required={required} rightMeta={rightMeta} />
+      <textarea
+        id={id}
+        rows={rows}
+        required={required}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
+        className={`${INPUT_BASE} py-2.5 leading-relaxed ${borderClasses(Boolean(error))} ${className}`}
+        {...rest}
+      />
+      <FieldFeedback id={id} error={error} hint={hint} />
+    </div>
+  );
+}
+
+export function SelectField({
+  id,
+  label,
+  error,
+  hint,
+  rightMeta,
+  required,
+  className = '',
+  children,
+  ...rest
+}: BaseFieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  return (
+    <div>
+      <FieldLabelRow id={id} label={label} required={required} rightMeta={rightMeta} />
+      <select
+        id={id}
+        required={required}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
+        className={`${INPUT_BASE} h-10 ${borderClasses(Boolean(error))} ${className}`}
+        {...rest}
+      >
+        {children}
+      </select>
+      <FieldFeedback id={id} error={error} hint={hint} />
+    </div>
+  );
+}

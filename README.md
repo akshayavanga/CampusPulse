@@ -3,7 +3,14 @@
 **CampusPulse** is a full-stack college community, communication, and campus management platform built with React, TypeScript, Express.js, Drizzle ORM, and PostgreSQL.
 
 It provides role-scoped dashboards, announcements, time-bound smart notices, emergency alerts with acknowledgement tracking, notification history, bilingual English/Telugu (`EN` / `తెలుగు`) UI support, light/dark/system themes, immutable audit logging, and PostgreSQL-backed session authentication.
+## Live Demo
 
+https://campuspulse-lsgr.onrender.com
+
+## Team Strawhats
+
+- Vanga Akshaya
+- Mareedu Yashaswin Gandhi
 ---
 
 ## Key Features

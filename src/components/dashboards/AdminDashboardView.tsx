@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   BellRing,
+  CalendarDays,
   ClipboardList,
+  Database,
+  Layers,
+  LayoutDashboard,
   Megaphone,
   RefreshCw,
   ShieldAlert,
   Users,
+  UsersRound,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useI18n } from '../../i18n/I18nContext.tsx';
-import { ApiClientError, fetchAdminDashboard } from '../../services/api.ts';
+import { ApiClientError, fetchAdminDashboard, fetchCommunities } from '../../services/api.ts';
 import type { AdminDashboardResponse, UserRole } from '../../types/api.ts';
 import { AUDIT_ACTION_LABELS, formatDateTime } from '../../utils/format.ts';
 import { Button } from '../ui/Button.tsx';
@@ -28,6 +33,7 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
   const { token } = useAuth();
   const { t, localize } = useI18n();
   const [data, setData] = useState<AdminDashboardResponse | null>(null);
+  const [pendingClubsCount, setPendingClubsCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
@@ -40,8 +46,12 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
     setErrorStatus(null);
     setErrorCode(undefined);
     try {
-      const res = await fetchAdminDashboard(token);
+      const [res, pendingRes] = await Promise.all([
+        fetchAdminDashboard(token),
+        fetchCommunities(token, { approvalStatus: 'pending', pageSize: 1 }).catch(() => null),
+      ]);
       setData(res);
+      setPendingClubsCount(pendingRes?.pagination.total ?? 0);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.status.error);
       if (err instanceof ApiClientError) {
@@ -61,7 +71,21 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
   if (isLoading) {
     return (
       <div className="space-y-6" aria-label={t.status.loading}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {pendingClubsCount > 0 && (
+        <section className="flex flex-col gap-3 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4 text-[var(--warning-text)] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5 text-xs font-semibold">
+            <Users className="h-4 w-4 shrink-0" />
+            <span>
+              {pendingClubsCount} pending club {pendingClubsCount === 1 ? 'proposal' : 'proposals'} need approval
+            </span>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => onNavigate('/communities')}>
+            Review Pending Clubs
+          </Button>
+        </section>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <SkeletonCard />
           <SkeletonCard />
           <SkeletonCard />
@@ -100,10 +124,13 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="animate-cp-fade-in space-y-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-sm)] sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+            Campus Administration
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             {t.modules.dashboards.adminTitle}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -138,6 +165,20 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
           </Button>
         </div>
       </div>
+
+      {pendingClubsCount > 0 && (
+        <section className="flex flex-col gap-3 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4 text-[var(--warning-text)] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5 text-xs font-semibold">
+            <Users className="h-4 w-4 shrink-0" />
+            <span>
+              {pendingClubsCount} pending club {pendingClubsCount === 1 ? 'proposal' : 'proposals'} need approval
+            </span>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => onNavigate('/communities')}>
+            Review Pending Clubs
+          </Button>
+        </section>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -359,17 +400,26 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" onClick={() => onNavigate('/dashboard/student')}>
-              {t.nav.items.studentDashboard}
+            <Button variant="secondary" size="sm" onClick={() => onNavigate('/communities')} leftIcon={<Users className="h-3.5 w-3.5" />}>
+              Clubs
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => onNavigate('/dashboard/organizer')}>
-              {t.nav.items.organizerDashboard}
+            <Button variant="secondary" size="sm" onClick={() => onNavigate('/events')} leftIcon={<CalendarDays className="h-3.5 w-3.5" />}>
+              Events
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => onNavigate('/dashboard/faculty')}>
-              {t.nav.items.facultyDashboard}
+            <Button variant="secondary" size="sm" onClick={() => onNavigate('/teams')} leftIcon={<UsersRound className="h-3.5 w-3.5" />}>
+              Teams
             </Button>
             <Button variant="secondary" size="sm" onClick={() => onNavigate('/announcements')}>
               {t.modules.dashboards.openAnnouncements}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => onNavigate('/overview')} leftIcon={<LayoutDashboard className="h-3.5 w-3.5" />}>
+              System Overview
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => onNavigate('/schema')} leftIcon={<Database className="h-3.5 w-3.5" />}>
+              DB Schema
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => onNavigate('/architecture')} leftIcon={<Layers className="h-3.5 w-3.5" />}>
+              Architecture
             </Button>
           </div>
         </div>

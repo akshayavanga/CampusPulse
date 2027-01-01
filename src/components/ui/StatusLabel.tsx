@@ -5,7 +5,7 @@ interface StatusLabelProps {
 }
 
 /**
- * Unboxed semantic status typography (zero pill enclosures or pulsing dots).
+ * Unboxed semantic status typography using theme-aware CSS tokens.
  */
 export function StatusLabel({
   active,
@@ -14,7 +14,9 @@ export function StatusLabel({
 }: StatusLabelProps) {
   return (
     <span
-      className={`text-xs font-medium ${active ? 'text-emerald-700' : 'text-red-700'}`}
+      className={`text-xs font-medium ${
+        active ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]'
+      }`}
     >
       {active ? activeLabel : inactiveLabel}
     </span>

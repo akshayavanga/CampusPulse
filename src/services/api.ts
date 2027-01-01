@@ -140,10 +140,18 @@ export async function fetchHealthCheck(): Promise<HealthCheckResponse> {
   return payload;
 }
 
-export async function fetchSchemaOverview(): Promise<SchemaOverviewResponse> {
+export async function fetchDbHealth(token: string): Promise<HealthCheckResponse['database']> {
+  return requestJson<HealthCheckResponse['database']>(
+    '/health/db',
+    { method: 'GET', token },
+    'Unable to load database health diagnostics.',
+  );
+}
+
+export async function fetchSchemaOverview(token: string): Promise<SchemaOverviewResponse> {
   return requestJson<SchemaOverviewResponse>(
     '/health/schema',
-    { method: 'GET' },
+    { method: 'GET', token },
     'Unable to load PostgreSQL schema overview.',
   );
 }
@@ -772,5 +780,526 @@ export async function fetchAdminDashboard(token: string): Promise<AdminDashboard
     '/dashboards/admin',
     { method: 'GET', token },
     'Unable to load administrator dashboard.',
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2C: Communities (Clubs), Approval & Posts
+// ---------------------------------------------------------------------------
+
+export type CommunityApprovalStatus = 'pending' | 'approved' | 'rejected';
+export type MembershipRole = 'member' | 'moderator' | 'lead';
+
+export interface CommunityItem {
+  id: number;
+  slug: string;
+  name: string;
+  nameTe: string | null;
+  description: string;
+  descriptionTe: string | null;
+  category: string;
+  isPublic: boolean;
+  isActive: boolean;
+  approvalStatus: CommunityApprovalStatus;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  createdById: number;
+  facultyAdvisorId: number | null;
+  memberCount: number;
+  myRole: MembershipRole | null;
+  isMember: boolean;
+  canManage: boolean;
+  canReview: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommunityPostItem {
+  id: number;
+  communityId: number;
+  authorId: number;
+  author: { id: number; fullName: string; role: UserRole } | null;
+  title: string;
+  titleTe: string | null;
+  body: string;
+  bodyTe: string | null;
+  isPinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  canManage: boolean;
+}
+
+export interface CommunityMemberItem {
+  userId: number;
+  fullName: string;
+  department: string | null;
+  graduationYear: number | null;
+  accountRole: UserRole;
+  clubRole: MembershipRole;
+  joinedAt: string;
+}
+
+export async function fetchCommunities(
+  token: string,
+  params: {
+    search?: string;
+    category?: string;
+    approvalStatus?: 'pending' | 'approved' | 'rejected' | 'all';
+    mineOnly?: boolean;
+    page?: number;
+    pageSize?: number;
+  } = {},
+) {
+  const query = new URLSearchParams();
+  if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.category?.trim()) query.set('category', params.category.trim());
+  if (params.approvalStatus) query.set('approvalStatus', params.approvalStatus);
+  if (params.mineOnly) query.set('mineOnly', 'true');
+  if (params.page) query.set('page', String(params.page));
+  if (params.pageSize) query.set('pageSize', String(params.pageSize));
+  const qs = query.toString();
+  return requestJson<{
+    communities: CommunityItem[];
+    pagination: { page: number; pageSize: number; total: number; totalPages: number };
+  }>(`/communities${qs ? `?${qs}` : ''}`, { method: 'GET', token }, 'Unable to load communities.');
+}
+
+export async function createCommunity(
+  token: string,
+  payload: {
+    name: string;
+    nameTe?: string | null;
+    description?: string;
+    descriptionTe?: string | null;
+    category: string;
+    isPublic?: boolean;
+  },
+) {
+  return requestJson<{ community: CommunityItem }>(
+    '/communities',
+    { method: 'POST', token, body: JSON.stringify(payload) },
+    'Unable to create club.',
+  );
+}
+
+export async function reviewCommunity(
+  token: string,
+  communityId: number,
+  payload: { decision: 'approved' | 'rejected'; reviewNote?: string | null },
+) {
+  return requestJson<{ community: CommunityItem }>(
+    `/communities/${communityId}/review`,
+    { method: 'POST', token, body: JSON.stringify(payload) },
+    'Unable to review club proposal.',
+  );
+}
+
+export async function joinCommunity(token: string, communityId: number) {
+  return requestJson<{ communityId: number; role: MembershipRole; memberCount: number }>(
+    `/communities/${communityId}/join`,
+    { method: 'POST', token },
+    'Unable to join club.',
+  );
+}
+
+export async function leaveCommunity(token: string, communityId: number) {
+  return requestJson<{ communityId: number; left: boolean; memberCount: number }>(
+    `/communities/${communityId}/leave`,
+    { method: 'DELETE', token },
+    'Unable to leave club.',
+  );
+}
+
+export async function fetchCommunityMembers(token: string, communityId: number) {
+  return requestJson<{ canManage: boolean; members: CommunityMemberItem[] }>(
+    `/communities/${communityId}/members`,
+    { method: 'GET', token },
+    'Unable to load club members.',
+  );
+}
+
+export async function updateCommunityMemberRole(
+  token: string,
+  communityId: number,
+  userId: number,
+  role: MembershipRole,
+) {
+  return requestJson<{ communityId: number; userId: number; clubRole: MembershipRole }>(
+    `/communities/${communityId}/members/${userId}`,
+    { method: 'PATCH', token, body: JSON.stringify({ role }) },
+    'Unable to update member role.',
+  );
+}
+
+export async function removeCommunityMember(
+  token: string,
+  communityId: number,
+  userId: number,
+) {
+  return requestJson<{ communityId: number; userId: number; removed: boolean }>(
+    `/communities/${communityId}/members/${userId}`,
+    { method: 'DELETE', token },
+    'Unable to remove member.',
+  );
+}
+
+export async function fetchCommunityPosts(token: string, communityId: number) {
+  return requestJson<{ posts: CommunityPostItem[]; canPost: boolean }>(
+    `/communities/${communityId}/posts`,
+    { method: 'GET', token },
+    'Unable to load club posts.',
+  );
+}
+
+export async function createCommunityPost(
+  token: string,
+  communityId: number,
+  payload: { title: string; titleTe?: string | null; body: string; bodyTe?: string | null; isPinned?: boolean },
+) {
+  return requestJson<{ post: CommunityPostItem }>(
+    `/communities/${communityId}/posts`,
+    { method: 'POST', token, body: JSON.stringify(payload) },
+    'Unable to publish club post.',
+  );
+}
+
+export async function archiveCommunityPost(token: string, communityId: number, postId: number) {
+  return requestJson<{ archivedId: number }>(
+    `/communities/${communityId}/posts/${postId}`,
+    { method: 'DELETE', token },
+    'Unable to remove club post.',
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2C: Events, Registration, Attendance & CSV Export
+// ---------------------------------------------------------------------------
+
+export type ActivityStatus = 'draft' | 'published' | 'cancelled' | 'completed';
+export type RegistrationStatus = 'registered' | 'waitlisted' | 'cancelled' | 'attended';
+
+export interface EventItem {
+  id: number;
+  communityId: number;
+  community: { id: number; name: string; nameTe: string | null; slug: string };
+  createdById: number;
+  title: string;
+  titleTe: string | null;
+  description: string;
+  descriptionTe: string | null;
+  location: string;
+  targetDepartment: string | null;
+  targetGraduationYear: number | null;
+  startsAt: string;
+  endsAt: string;
+  capacity: number | null;
+  status: ActivityStatus;
+  registeredCount: number;
+  waitlistedCount: number;
+  attendedCount: number;
+  myRegistrationStatus: RegistrationStatus | null;
+  canManage: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EventParticipantItem {
+  registrationId: number;
+  userId: number;
+  fullName: string;
+  email: string;
+  studentId: string | null;
+  department: string | null;
+  graduationYear: number | null;
+  status: RegistrationStatus;
+  registeredAt: string;
+  attendanceMarkedAt: string | null;
+}
+
+export async function fetchEvents(
+  token: string,
+  params: {
+    communityId?: number;
+    status?: 'upcoming' | 'past' | 'draft' | 'cancelled' | 'all';
+    search?: string;
+    registeredOnly?: boolean;
+    managedOnly?: boolean;
+    page?: number;
+    pageSize?: number;
+  } = {},
+) {
+  const query = new URLSearchParams();
+  if (params.communityId) query.set('communityId', String(params.communityId));
+  if (params.status) query.set('status', params.status);
+  if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.registeredOnly) query.set('registeredOnly', 'true');
+  if (params.managedOnly) query.set('managedOnly', 'true');
+  if (params.page) query.set('page', String(params.page));
+  if (params.pageSize) query.set('pageSize', String(params.pageSize));
+  const qs = query.toString();
+  return requestJson<{
+    events: EventItem[];
+    pagination: { page: number; pageSize: number; total: number; totalPages: number };
+  }>(`/events${qs ? `?${qs}` : ''}`, { method: 'GET', token }, 'Unable to load events.');
+}
+
+export async function createEvent(
+  token: string,
+  payload: {
+    communityId: number;
+    title: string;
+    titleTe?: string | null;
+    description?: string;
+    descriptionTe?: string | null;
+    location: string;
+    targetDepartment?: string | null;
+    targetGraduationYear?: number | null;
+    startsAt: string;
+    endsAt: string;
+    capacity?: number | null;
+    status?: 'draft' | 'published';
+  },
+) {
+  return requestJson<{ event: EventItem }>(
+    '/events',
+    { method: 'POST', token, body: JSON.stringify(payload) },
+    'Unable to create event.',
+  );
+}
+
+export async function updateEvent(
+  token: string,
+  eventId: number,
+  payload: Partial<{
+    title: string;
+    location: string;
+    status: ActivityStatus;
+    capacity: number | null;
+  }>,
+) {
+  return requestJson<{ event: EventItem }>(
+    `/events/${eventId}`,
+    { method: 'PATCH', token, body: JSON.stringify(payload) },
+    'Unable to update event.',
+  );
+}
+
+export async function registerForEvent(token: string, eventId: number) {
+  return requestJson<{
+    activityId: number;
+    status: RegistrationStatus;
+    registeredCount: number;
+    waitlistedCount: number;
+  }>(`/events/${eventId}/register`, { method: 'POST', token }, 'Unable to register for event.');
+}
+
+export async function cancelEventRegistration(token: string, eventId: number) {
+  return requestJson<{ activityId: number; status: 'cancelled'; promotedUserId: number | null }>(
+    `/events/${eventId}/register`,
+    { method: 'DELETE', token },
+    'Unable to cancel registration.',
+  );
+}
+
+export async function fetchEventRegistrations(token: string, eventId: number) {
+  return requestJson<{
+    event: { id: number; title: string; communityName: string; capacity: number | null; status: ActivityStatus };
+    registrations: EventParticipantItem[];
+  }>(`/events/${eventId}/registrations`, { method: 'GET', token }, 'Unable to load participants.');
+}
+
+export async function markEventAttendance(
+  token: string,
+  eventId: number,
+  userId: number,
+  status: 'attended' | 'registered',
+) {
+  return requestJson<{
+    activityId: number;
+    userId: number;
+    status: RegistrationStatus;
+    attendanceMarkedAt: string | null;
+  }>(
+    `/events/${eventId}/registrations/${userId}/attendance`,
+    { method: 'PATCH', token, body: JSON.stringify({ status }) },
+    'Unable to update attendance.',
+  );
+}
+
+export async function downloadEventRegistrationsCsv(token: string, eventId: number): Promise<void> {
+  const response = await fetch(`${API_BASE}/events/${eventId}/registrations/export`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response, 'Unable to export CSV.');
+  }
+  const disposition = response.headers.get('Content-Disposition') ?? '';
+  const match = /filename="([^"]+)"/.exec(disposition);
+  const filename = match?.[1] ?? `event-${eventId}-registrations.csv`;
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2C: Project Teams Discovery & Recruitment
+// ---------------------------------------------------------------------------
+
+export type TeamStatus = 'recruiting' | 'full' | 'closed';
+export type TeamApplicationStatus = 'pending' | 'accepted' | 'rejected' | 'withdrawn';
+
+export interface TeamItem {
+  id: number;
+  ownerId: number;
+  ownerName: string;
+  ownerDepartment: string | null;
+  title: string;
+  description: string;
+  requiredSkills: string[];
+  department: string | null;
+  graduationYear: number | null;
+  maxMembers: number;
+  memberCount: number;
+  status: TeamStatus;
+  myRole: 'lead' | 'member' | null;
+  myApplicationStatus: TeamApplicationStatus | null;
+  pendingApplicationsCount: number | null;
+  canManage: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MyTeamApplicationItem {
+  id: number;
+  teamId: number;
+  teamTitle: string;
+  teamStatus: TeamStatus;
+  message: string;
+  skills: string[];
+  status: TeamApplicationStatus;
+  createdAt: string;
+  reviewedAt: string | null;
+}
+
+export async function fetchTeams(
+  token: string,
+  params: {
+    scope?: 'discover' | 'mine' | 'applications';
+    status?: 'recruiting' | 'full' | 'closed' | 'all';
+    skill?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+) {
+  const query = new URLSearchParams();
+  if (params.scope) query.set('scope', params.scope);
+  if (params.status) query.set('status', params.status);
+  if (params.skill?.trim()) query.set('skill', params.skill.trim());
+  if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.page) query.set('page', String(params.page));
+  if (params.pageSize) query.set('pageSize', String(params.pageSize));
+  const qs = query.toString();
+  return requestJson<{
+    teams: TeamItem[];
+    applications: MyTeamApplicationItem[];
+    pagination: { page: number; pageSize: number; total: number; totalPages: number };
+  }>(`/teams${qs ? `?${qs}` : ''}`, { method: 'GET', token }, 'Unable to load teams.');
+}
+
+export async function fetchTeamDetail(token: string, teamId: number) {
+  return requestJson<{
+    team: Omit<TeamItem, 'ownerName' | 'ownerDepartment' | 'myRole' | 'myApplicationStatus' | 'pendingApplicationsCount'>;
+    members: Array<{
+      userId: number;
+      fullName: string;
+      department: string | null;
+      graduationYear: number | null;
+      role: 'lead' | 'member';
+      joinedAt: string;
+    }>;
+    applications: Array<{
+      id: number;
+      applicantId: number;
+      fullName: string;
+      department: string | null;
+      graduationYear: number | null;
+      message: string;
+      skills: string[];
+      status: TeamApplicationStatus;
+      createdAt: string;
+      reviewedAt: string | null;
+    }>;
+  }>(`/teams/${teamId}`, { method: 'GET', token }, 'Unable to load team details.');
+}
+
+export async function createTeam(
+  token: string,
+  payload: {
+    title: string;
+    description: string;
+    requiredSkills: string[];
+    department?: string | null;
+    graduationYear?: number | null;
+    maxMembers?: number;
+  },
+) {
+  return requestJson<{ team: TeamItem }>(
+    '/teams',
+    { method: 'POST', token, body: JSON.stringify(payload) },
+    'Unable to create team.',
+  );
+}
+
+export async function applyToTeam(
+  token: string,
+  teamId: number,
+  payload: { message: string; skills: string[] },
+) {
+  return requestJson<{ application: { id: number; teamId: number; status: TeamApplicationStatus; createdAt: string } }>(
+    `/teams/${teamId}/apply`,
+    { method: 'POST', token, body: JSON.stringify(payload) },
+    'Unable to submit application.',
+  );
+}
+
+export async function withdrawTeamApplication(token: string, teamId: number) {
+  return requestJson<{ id: number; teamId: number; status: TeamApplicationStatus }>(
+    `/teams/${teamId}/applications/me`,
+    { method: 'DELETE', token },
+    'Unable to withdraw application.',
+  );
+}
+
+export async function reviewTeamApplication(
+  token: string,
+  teamId: number,
+  applicationId: number,
+  decision: 'accepted' | 'rejected',
+) {
+  return requestJson<{
+    applicationId: number;
+    teamId: number;
+    status: TeamApplicationStatus;
+    teamStatus: TeamStatus;
+  }>(
+    `/teams/${teamId}/applications/${applicationId}`,
+    { method: 'PATCH', token, body: JSON.stringify({ decision }) },
+    'Unable to review application.',
+  );
+}
+
+export async function updateTeamStatus(token: string, teamId: number, status: TeamStatus) {
+  return requestJson<{ team: TeamItem }>(
+    `/teams/${teamId}`,
+    { method: 'PATCH', token, body: JSON.stringify({ status }) },
+    'Unable to update team.',
   );
 }

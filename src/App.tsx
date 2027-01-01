@@ -7,9 +7,12 @@ import { AdminUsersView } from './components/admin/AdminUsersView.tsx';
 import { AuditLogsView } from './components/admin/AuditLogsView.tsx';
 import { AccountView } from './components/auth/AccountView.tsx';
 import { AdminDashboardView } from './components/dashboards/AdminDashboardView.tsx';
+import { CommunitiesView } from './components/communities/CommunitiesView.tsx';
+import { EventsView } from './components/events/EventsView.tsx';
 import { FacultyDashboardView } from './components/dashboards/FacultyDashboardView.tsx';
 import { OrganizerDashboardView } from './components/dashboards/OrganizerDashboardView.tsx';
 import { StudentDashboardView } from './components/dashboards/StudentDashboardView.tsx';
+import { TeamsView } from './components/teams/TeamsView.tsx';
 import { AccessDeniedView } from './components/layout/AccessDeniedView.tsx';
 import { NotFoundView } from './components/layout/NotFoundView.tsx';
 import { Sidebar } from './components/layout/Sidebar.tsx';
@@ -34,6 +37,9 @@ const PROTECTED_ROUTES = new Set([
   '/dashboard/organizer',
   '/dashboard/faculty',
   '/dashboard/admin',
+  '/events',
+  '/communities',
+  '/teams',
   '/announcements',
   '/profile',
   '/security',
@@ -42,15 +48,25 @@ const PROTECTED_ROUTES = new Set([
   '/notifications',
   '/admin/users',
   '/admin/audit-logs',
+  '/overview',
+  '/schema',
+  '/architecture',
 ]);
-const ADMIN_ROUTES = new Set(['/dashboard/admin', '/admin/users', '/admin/audit-logs']);
+const ADMIN_ROUTES = new Set([
+  '/dashboard/admin',
+  '/admin/users',
+  '/admin/audit-logs',
+  '/overview',
+  '/schema',
+  '/architecture',
+]);
 const STUDENT_DASHBOARD_ROLES = new Set<UserRole>(['student', 'organizer', 'admin']);
 const ORGANIZER_DASHBOARD_ROLES = new Set<UserRole>(['organizer', 'admin']);
 const FACULTY_DASHBOARD_ROLES = new Set<UserRole>(['faculty', 'admin']);
 
 function WorkspaceShell() {
   const { pathname, search, searchParams, navigate } = useRouter();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, token } = useAuth();
   const { t } = useI18n();
   const comms = useCommunicationsPolling();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -58,18 +74,21 @@ function WorkspaceShell() {
 
   const [health, setHealth] = useState<HealthCheckResponse | null>(null);
   const [schema, setSchema] = useState<SchemaOverviewResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [healthError, setHealthError] = useState<string | null>(null);
   const [schemaError, setSchemaError] = useState<string | null>(null);
 
+  const isAdmin = isAuthenticated && user?.role === 'admin';
+
   const runDiagnostics = useCallback(async () => {
+    if (!isAdmin || !token) return;
     setIsLoading(true);
     setHealthError(null);
     setSchemaError(null);
 
     const [healthResult, schemaResult] = await Promise.allSettled([
       fetchHealthCheck(),
-      fetchSchemaOverview(),
+      fetchSchemaOverview(token),
     ]);
 
     if (healthResult.status === 'fulfilled') {
@@ -95,11 +114,16 @@ function WorkspaceShell() {
     }
 
     setIsLoading(false);
-  }, []);
+  }, [isAdmin, token]);
 
   useEffect(() => {
-    void runDiagnostics();
-  }, [runDiagnostics]);
+    if (isAdmin && token) {
+      void runDiagnostics();
+    } else {
+      setHealth(null);
+      setSchema(null);
+    }
+  }, [isAdmin, token, runDiagnostics]);
 
   // Redirect unauthenticated users from protected routes to /account?next=...
   useEffect(() => {
@@ -124,6 +148,18 @@ function WorkspaceShell() {
         return <OrganizerDashboardView onNavigate={navigate} />;
       }
       return <StudentDashboardView onNavigate={navigate} />;
+    }
+
+    if (pathname === '/account') {
+      return <AccountView nextPath={searchParams.get('next')} onNavigate={navigate} />;
+    }
+
+    if (PROTECTED_ROUTES.has(pathname) && !isAuthenticated) {
+      return null;
+    }
+
+    if (ADMIN_ROUTES.has(pathname) && user?.role !== 'admin') {
+      return <AccessDeniedView requiredRoleLabel={t.roles.admin} onNavigate={navigate} />;
     }
 
     if (pathname === '/overview') {
@@ -153,16 +189,16 @@ function WorkspaceShell() {
       return <ArchitectureMap />;
     }
 
-    if (pathname === '/account') {
-      return <AccountView nextPath={searchParams.get('next')} onNavigate={navigate} />;
+    if (pathname === '/events') {
+      return <EventsView />;
     }
 
-    if (PROTECTED_ROUTES.has(pathname) && !isAuthenticated) {
-      return null;
+    if (pathname === '/communities') {
+      return <CommunitiesView />;
     }
 
-    if (ADMIN_ROUTES.has(pathname) && user?.role !== 'admin') {
-      return <AccessDeniedView requiredRoleLabel={t.roles.admin} onNavigate={navigate} />;
+    if (pathname === '/teams') {
+      return <TeamsView />;
     }
 
     if (pathname === '/dashboard/student') {

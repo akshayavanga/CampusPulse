@@ -14,12 +14,12 @@ interface BaseFieldProps {
 }
 
 const INPUT_BASE =
-  'mt-1.5 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
+  'mt-1.5 w-full rounded-lg border bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-[var(--bg-surface-muted)] disabled:text-[var(--text-muted)]';
 
 function borderClasses(hasError: boolean): string {
   return hasError
-    ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
-    : 'border-slate-300 focus:border-indigo-600 focus:ring-indigo-600/20';
+    ? 'border-[var(--danger-border)] focus:border-rose-500 focus:ring-rose-500/20'
+    : 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-[var(--accent)]/20';
 }
 
 function FieldLabelRow({
@@ -35,11 +35,11 @@ function FieldLabelRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <label htmlFor={id} className="block text-xs font-medium text-slate-700">
+      <label htmlFor={id} className="block text-xs font-medium text-[var(--text-secondary)]">
         {label}
-        {required ? <span className="ml-0.5 text-red-600" aria-hidden="true">*</span> : null}
+        {required ? <span className="ml-0.5 text-[var(--danger-text)]" aria-hidden="true">*</span> : null}
       </label>
-      {rightMeta ? <div className="text-xs text-slate-500">{rightMeta}</div> : null}
+      {rightMeta ? <div className="text-xs text-[var(--text-muted)]">{rightMeta}</div> : null}
     </div>
   );
 }
@@ -47,14 +47,14 @@ function FieldLabelRow({
 function FieldFeedback({ id, error, hint }: { id: string; error?: string; hint?: string }) {
   if (error) {
     return (
-      <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-red-600">
+      <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-[var(--danger-text)]">
         {error}
       </p>
     );
   }
   if (hint) {
     return (
-      <p id={`${id}-hint`} className="mt-1.5 text-xs text-slate-500">
+      <p id={`${id}-hint`} className="mt-1.5 text-xs text-[var(--text-muted)]">
         {hint}
       </p>
     );

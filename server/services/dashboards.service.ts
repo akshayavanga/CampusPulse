@@ -584,7 +584,7 @@ export async function getStudentDashboard(subject: PermissionSubject) {
       notices: 'available',
       alerts: 'available',
       notifications: 'available',
-      events: 'read_summary_only',
+      events: 'available',
     },
   };
 }
@@ -848,8 +848,8 @@ export async function getOrganizerDashboard(subject: PermissionSubject) {
       notices: 'available',
       alerts: 'available',
       notifications: 'available',
-      communitiesAndEvents: 'read_summary_only',
-      projectTeams: 'pending_phase_2b_5',
+      communitiesAndEvents: 'available',
+      projectTeams: 'available',
     },
   };
 }
@@ -1427,6 +1427,6 @@ export async function getAdminDashboard(subject: PermissionSubject) {
       createdAt: row.createdAt.toISOString(),
     })),
     unreadNotificationsCount,
-    unimplementedModules: ['projectTeams', 'documents'] as const,
+    unimplementedModules: ['documents'] as const,
   };
 }

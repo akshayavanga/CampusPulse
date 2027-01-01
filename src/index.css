@@ -11,11 +11,11 @@
   color-scheme: light;
 
   /* Surfaces */
-  --bg-canvas: #f8fafc;
+  --bg-canvas: #f6f8fb;
   --bg-surface: #ffffff;
   --bg-surface-muted: #f1f5f9;
   --bg-surface-hover: #f8fafc;
-  --bg-overlay: rgba(15, 23, 42, 0.35);
+  --bg-overlay: rgba(15, 23, 42, 0.42);
 
   /* Borders */
   --border-subtle: #e2e8f0;
@@ -51,7 +51,8 @@
 
   /* Elevation */
   --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 10px 26px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover: 0 6px 20px -8px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
 }
 
 .dark {
@@ -59,46 +60,47 @@
 
   /* Surfaces */
   --bg-canvas: #09090b;
-  --bg-surface: #111113;
-  --bg-surface-muted: #18181b;
-  --bg-surface-hover: #1f1f23;
-  --bg-overlay: rgba(0, 0, 0, 0.65);
+  --bg-surface: #111114;
+  --bg-surface-muted: #18181d;
+  --bg-surface-hover: #1f1f26;
+  --bg-overlay: rgba(0, 0, 0, 0.7);
 
   /* Borders */
-  --border-subtle: #27272a;
-  --border-strong: #3f3f46;
+  --border-subtle: #26262e;
+  --border-strong: #3a3a45;
 
   /* Typography */
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-primary: #f4f4f6;
+  --text-secondary: #a8a8b3;
+  --text-muted: #7f7f8c;
 
   /* Accent */
   --accent: #6366f1;
   --accent-hover: #818cf8;
-  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-soft: rgba(99, 102, 241, 0.18);
   --accent-text: #a5b4fc;
 
   /* Semantic Status */
-  --success-bg: rgba(16, 185, 129, 0.14);
-  --success-border: rgba(16, 185, 129, 0.3);
+  --success-bg: rgba(16, 185, 129, 0.15);
+  --success-border: rgba(16, 185, 129, 0.32);
   --success-text: #6ee7b7;
 
-  --warning-bg: rgba(245, 158, 11, 0.14);
-  --warning-border: rgba(245, 158, 11, 0.3);
+  --warning-bg: rgba(245, 158, 11, 0.15);
+  --warning-border: rgba(245, 158, 11, 0.32);
   --warning-text: #fcd34d;
 
-  --danger-bg: rgba(244, 63, 94, 0.14);
-  --danger-border: rgba(244, 63, 94, 0.32);
+  --danger-bg: rgba(244, 63, 94, 0.15);
+  --danger-border: rgba(244, 63, 94, 0.34);
   --danger-text: #fda4af;
 
-  --info-bg: rgba(14, 165, 233, 0.14);
-  --info-border: rgba(14, 165, 233, 0.3);
+  --info-bg: rgba(14, 165, 233, 0.15);
+  --info-border: rgba(14, 165, 233, 0.32);
   --info-text: #7dd3fc;
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 12px 30px -6px rgba(0, 0, 0, 0.58), 0 2px 8px -2px rgba(0, 0, 0, 0.42);
+  --shadow-card-hover: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
 }
 
 @layer base {
@@ -126,6 +128,34 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes cp-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cp-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-cp-fade-in {
+  animation: cp-fade-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-cp-dialog-in {
+  animation: cp-dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

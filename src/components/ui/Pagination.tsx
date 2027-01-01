@@ -19,23 +19,19 @@ export function Pagination({
   const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, total);
 
+  if (total === 0) return null;
+
   return (
-    <div className="flex flex-col gap-3 border-t border-slate-200 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-xs text-slate-500 tabular-nums">
-        {total === 0 ? (
-          `0 ${itemLabel}`
-        ) : (
-          <>
-            Showing <span className="font-medium text-slate-800">{start}–{end}</span> of{' '}
-            <span className="font-medium text-slate-800">{total}</span> {itemLabel}
-          </>
-        )}
+    <div className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 shadow-[var(--shadow-sm)] sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs text-[var(--text-muted)] tabular-nums">
+        Showing <span className="font-medium text-[var(--text-primary)]">{start}–{end}</span> of{' '}
+        <span className="font-medium text-[var(--text-primary)]">{total}</span> {itemLabel}
       </p>
 
       <div className="flex items-center gap-2">
-        <span className="mr-1 text-xs text-slate-500 tabular-nums">
-          Page <span className="font-medium text-slate-800">{page}</span> of{' '}
-          <span className="font-medium text-slate-800">{Math.max(1, totalPages)}</span>
+        <span className="mr-1 text-xs text-[var(--text-muted)] tabular-nums">
+          Page <span className="font-medium text-[var(--text-primary)]">{page}</span> of{' '}
+          <span className="font-medium text-[var(--text-primary)]">{Math.max(1, totalPages)}</span>
         </span>
         <Button
           variant="secondary"

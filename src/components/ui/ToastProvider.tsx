@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2"
+        className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2"
       >
         {toasts.map((toast) => {
           const Icon =
@@ -72,34 +72,34 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               : toast.tone === 'error'
                 ? AlertCircle
                 : Info;
-          const styles =
+          const borderClass =
             toast.tone === 'success'
-              ? 'border-emerald-200 bg-white text-slate-900'
+              ? 'border-[var(--success-border)]'
               : toast.tone === 'error'
-                ? 'border-red-200 bg-white text-slate-900'
-                : 'border-slate-200 bg-white text-slate-900';
+                ? 'border-[var(--danger-border)]'
+                : 'border-[var(--border-subtle)]';
           const iconColor =
             toast.tone === 'success'
-              ? 'text-emerald-600'
+              ? 'text-[var(--success-text)]'
               : toast.tone === 'error'
-                ? 'text-red-600'
-                : 'text-indigo-600';
+                ? 'text-[var(--danger-text)]'
+                : 'text-[var(--accent-text)]';
 
           return (
             <div
               key={toast.id}
               role={toast.tone === 'error' ? 'alert' : 'status'}
-              className={`pointer-events-auto flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm shadow-sm ${styles}`}
+              className={`animate-cp-fade-in pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-primary)] shadow-[var(--shadow-md)] ${borderClass}`}
             >
               <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} />
-              <p className="flex-1 text-xs leading-relaxed font-medium text-slate-800">
+              <p className="flex-1 text-xs leading-relaxed font-medium text-[var(--text-primary)]">
                 {toast.message}
               </p>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

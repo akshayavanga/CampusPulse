@@ -78,6 +78,14 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'campus',
+    items: [
+      { href: '/events', labelKey: 'events', icon: CalendarDays, requiresAuth: true },
+      { href: '/communities', labelKey: 'communities', icon: Users, requiresAuth: true },
+      { href: '/teams', labelKey: 'teams', icon: UsersRound, requiresAuth: true },
+    ],
+  },
+  {
     key: 'communications',
     items: [
       { href: '/announcements', labelKey: 'announcements', icon: Megaphone, requiresAuth: true },
@@ -104,24 +112,20 @@ const NAV_GROUPS: NavGroup[] = [
   {
     key: 'foundation',
     items: [
-      { href: '/overview', labelKey: 'overview', icon: LayoutDashboard },
-      { href: '/schema', labelKey: 'schema', icon: Database },
-      { href: '/architecture', labelKey: 'architecture', icon: Layers },
+      { href: '/overview', labelKey: 'overview', icon: LayoutDashboard, requiresAdmin: true },
+      { href: '/schema', labelKey: 'schema', icon: Database, requiresAdmin: true },
+      { href: '/architecture', labelKey: 'architecture', icon: Layers, requiresAdmin: true },
     ],
   },
 ];
 
 /**
- * Additive navigation metadata prepared for upcoming Phase 2B-2+ modules.
- * Not mounted into the active Sidebar until each corresponding route and API handler ships.
+ * Remaining Phase 2B navigation blueprint (documents module).
  */
 export const PHASE2B_NAV_BLUEPRINT: NavGroup[] = [
   {
     key: 'campus',
     items: [
-      { href: '/events', labelKey: 'events', icon: CalendarDays, requiresAuth: true },
-      { href: '/communities', labelKey: 'communities', icon: Users, requiresAuth: true },
-      { href: '/teams', labelKey: 'teams', icon: UsersRound, requiresAuth: true },
       { href: '/documents', labelKey: 'documents', icon: FileText, requiresAuth: true },
     ],
   },

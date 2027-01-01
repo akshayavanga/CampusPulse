@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  ArrowRight,
   Bell,
   BellRing,
   CalendarDays,
@@ -7,6 +8,8 @@ import {
   Megaphone,
   RefreshCw,
   ShieldAlert,
+  Users,
+  UsersRound,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { sanitizeInternalPath } from '../../hooks/useRouter.ts';
@@ -40,13 +43,14 @@ const PRIORITY_VARIANT: Record<NoticePriority, BadgeVariant> = {
 };
 
 export function StudentDashboardView({ onNavigate }: StudentDashboardViewProps) {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { t, localize } = useI18n();
   const [data, setData] = useState<StudentDashboardResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>(undefined);
+  const firstName = user?.fullName?.trim().split(/\s+/)[0] || '';
 
   const loadDashboard = useCallback(async () => {
     if (!token) return;
@@ -114,29 +118,93 @@ export function StudentDashboardView({ onNavigate }: StudentDashboardViewProps) 
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="animate-cp-fade-in space-y-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-sm)] sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
             {t.modules.dashboards.studentTitle}
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            {firstName ? `Welcome back, ${firstName}` : t.modules.dashboards.studentTitle}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             {t.modules.dashboards.studentSubtitle}
           </p>
-          <p className="mt-1.5 text-xs text-[var(--text-muted)]">
+          <p className="mt-2 text-xs text-[var(--text-muted)]">
             {data.profile.department ?? t.modules.announcements.campusWide} ·{' '}
             {data.profile.graduationYear ?? t.modules.announcements.allYears}
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => void loadDashboard()}
-          leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
-        >
-          {t.actions.refresh}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={() => onNavigate('/events')} leftIcon={<CalendarDays className="h-3.5 w-3.5" />}>
+            {t.nav.items.events}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => onNavigate('/communities')} leftIcon={<Users className="h-3.5 w-3.5" />}>
+            {t.nav.items.communities}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => onNavigate('/teams')} leftIcon={<UsersRound className="h-3.5 w-3.5" />}>
+            {t.nav.items.teams}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void loadDashboard()}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+          >
+            {t.actions.refresh}
+          </Button>
+        </div>
+      </div>
+
+      {/* Campus Collaboration Quick Shortcuts */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          {
+            href: '/communities',
+            title: t.nav.items.communities,
+            desc: 'Discover clubs, join communities, and follow pinned club posts.',
+            icon: Users,
+            tone: 'bg-[var(--accent-soft)] text-[var(--accent-text)]',
+          },
+          {
+            href: '/events',
+            title: t.nav.items.events,
+            desc: 'Reserve seats, track waitlists, and manage your registrations.',
+            icon: CalendarDays,
+            tone: 'bg-[var(--success-bg)] text-[var(--success-text)]',
+          },
+          {
+            href: '/teams',
+            title: t.nav.items.teams,
+            desc: 'Find project or hackathon teammates filtered by required skills.',
+            icon: UsersRound,
+            tone: 'bg-[var(--info-bg)] text-[var(--info-text)]',
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.href}
+              type="button"
+              onClick={() => onNavigate(item.href)}
+              className="group flex items-start gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-left shadow-[var(--shadow-sm)] transition-all duration-150 hover:border-[var(--accent)]/60 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.tone}`}>
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                  <span>{item.title}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-text)]" />
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-[var(--text-muted)]">
+                  {item.desc}
+                </span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -190,6 +258,15 @@ export function StudentDashboardView({ onNavigate }: StudentDashboardViewProps) 
           value={data.upcomingEventsCount}
           tone="success"
           icon={<CalendarDays className="h-4 w-4" />}
+          action={
+            <button
+              type="button"
+              onClick={() => onNavigate('/events')}
+              className="text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              {t.modules.dashboards.viewAll}
+            </button>
+          }
         />
       </div>
 
@@ -379,12 +456,28 @@ export function StudentDashboardView({ onNavigate }: StudentDashboardViewProps) 
         </Card>
 
         <Card>
-          <CardHeader title={t.modules.dashboards.upcomingEventsSection} />
+          <CardHeader
+            title={t.modules.dashboards.upcomingEventsSection}
+            action={
+              <button
+                type="button"
+                onClick={() => onNavigate('/events')}
+                className="text-xs font-medium text-[var(--accent-text)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                {t.modules.dashboards.viewAll}
+              </button>
+            }
+          />
           {data.upcomingEvents.length === 0 ? (
             <EmptyState
               icon={<CalendarDays className="h-5 w-5" />}
               title={t.status.empty}
               description={t.modules.dashboards.noEvents}
+              action={
+                <Button variant="secondary" size="sm" onClick={() => onNavigate('/events')}>
+                  Browse Events
+                </Button>
+              }
             />
           ) : (
             <ul className="divide-y divide-[var(--border-subtle)]">
@@ -392,9 +485,13 @@ export function StudentDashboardView({ onNavigate }: StudentDashboardViewProps) 
                 <li key={ev.id} className="px-5 py-4 hover:bg-[var(--bg-surface-hover)]">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/events')}
+                        className="text-left text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
                         {localize(ev.title, ev.titleTe)}
-                      </h3>
+                      </button>
                       <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                         {localize(ev.community.name, ev.community.nameTe)} · {ev.location}
                       </p>
@@ -413,9 +510,6 @@ export function StudentDashboardView({ onNavigate }: StudentDashboardViewProps) 
               ))}
             </ul>
           )}
-          <div className="border-t border-[var(--border-subtle)] px-5 py-2.5 text-[11px] text-[var(--text-muted)]">
-            {t.modules.dashboards.readSummaryNote}
-          </div>
         </Card>
       </div>
 

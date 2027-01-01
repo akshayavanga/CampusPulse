@@ -127,6 +127,46 @@ export async function createNotificationsForAudience(
   return targetUserIds.length;
 }
 
+/**
+ * Inserts persistent notifications for explicit user IDs inside the caller's transaction.
+ */
+export async function createNotificationsForUsers(
+  executor: DbExecutor,
+  userIds: number[],
+  input: Omit<AudienceNotificationInput, 'targetDepartment' | 'targetGraduationYear' | 'targetRole'>,
+): Promise<number> {
+  const uniqueIds = [...new Set(userIds)].filter((id) => id !== input.excludeUserId);
+  if (uniqueIds.length === 0) return 0;
+
+  const safeTitle = input.title.trim().slice(0, 180);
+  const safeTitleTe = input.titleTe?.trim().slice(0, 240) || null;
+  const safeBody = input.body.trim().slice(0, 1000);
+  const safeBodyTe = input.bodyTe?.trim().slice(0, 1500) || null;
+  const safeLink = sanitizeNotificationLinkPath(input.linkPath);
+  const safeSourceType = input.sourceType.trim().slice(0, 60);
+  const safeSourceId = String(input.sourceId).trim().slice(0, 100);
+
+  const CHUNK_SIZE = 500;
+  for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+    const chunk = uniqueIds.slice(i, i + CHUNK_SIZE);
+    await executor.insert(notifications).values(
+      chunk.map((userId) => ({
+        userId,
+        type: input.type,
+        title: safeTitle,
+        titleTe: safeTitleTe,
+        body: safeBody,
+        bodyTe: safeBodyTe,
+        linkPath: safeLink,
+        sourceType: safeSourceType,
+        sourceId: safeSourceId,
+      })),
+    );
+  }
+
+  return uniqueIds.length;
+}
+
 export async function getUnreadNotificationCount(userId: number): Promise<number> {
   const [row] = await db
     .select({ total: count() })

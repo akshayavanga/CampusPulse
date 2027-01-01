@@ -98,10 +98,13 @@ export function OrganizerDashboardView({ onNavigate }: OrganizerDashboardViewPro
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="animate-cp-fade-in space-y-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-sm)] sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+            Club &amp; Event Workspace
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             {t.modules.dashboards.organizerTitle}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -109,14 +112,22 @@ export function OrganizerDashboardView({ onNavigate }: OrganizerDashboardViewPro
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => void loadDashboard()}
-          leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
-        >
-          {t.actions.refresh}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => onNavigate('/events')} leftIcon={<CalendarDays className="h-3.5 w-3.5" />}>
+            Manage Events
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => onNavigate('/communities')} leftIcon={<Users className="h-3.5 w-3.5" />}>
+            Manage Clubs
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void loadDashboard()}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+          >
+            {t.actions.refresh}
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -237,20 +248,40 @@ export function OrganizerDashboardView({ onNavigate }: OrganizerDashboardViewPro
               </span>
             </li>
           </ul>
-          {data.pendingActions.teamApplicationsPending === null && (
-            <p className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--text-muted)]">
-              {t.modules.dashboards.teamApplicationsPendingNote}
-            </p>
-          )}
+          <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('/teams')}
+              className="text-xs font-medium text-[var(--accent-text)] hover:underline"
+            >
+              Open Teams &amp; Recruitment →
+            </button>
+          </div>
         </Card>
 
         <Card>
-          <CardHeader title={t.modules.dashboards.managedCommunities} />
+          <CardHeader
+            title={t.modules.dashboards.managedCommunities}
+            action={
+              <button
+                type="button"
+                onClick={() => onNavigate('/communities')}
+                className="text-xs font-medium text-[var(--accent-text)] hover:underline"
+              >
+                {t.modules.dashboards.viewAll}
+              </button>
+            }
+          />
           {data.managedCommunitiesSummary.communities.length === 0 ? (
             <EmptyState
               icon={<Users className="h-5 w-5" />}
               title={t.status.empty}
               description={t.modules.dashboards.noCommunities}
+              action={
+                <Button size="sm" onClick={() => onNavigate('/communities')}>
+                  Propose / Create Club
+                </Button>
+              }
             />
           ) : (
             <ul className="divide-y divide-[var(--border-subtle)]">
@@ -258,9 +289,13 @@ export function OrganizerDashboardView({ onNavigate }: OrganizerDashboardViewPro
                 <li key={comm.id} className="px-5 py-4 hover:bg-[var(--bg-surface-hover)]">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/communities')}
+                        className="text-left text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-text)]"
+                      >
                         {localize(comm.name, comm.nameTe)}
-                      </h3>
+                      </button>
                       <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                         {comm.category} · {comm.memberCount} {t.modules.dashboards.membersCount}
                       </p>
@@ -273,18 +308,31 @@ export function OrganizerDashboardView({ onNavigate }: OrganizerDashboardViewPro
               ))}
             </ul>
           )}
-          <div className="border-t border-[var(--border-subtle)] px-5 py-2.5 text-[11px] text-[var(--text-muted)]">
-            {t.modules.dashboards.readSummaryNote}
-          </div>
         </Card>
 
         <Card>
-          <CardHeader title={t.modules.dashboards.managedEvents} />
+          <CardHeader
+            title={t.modules.dashboards.managedEvents}
+            action={
+              <button
+                type="button"
+                onClick={() => onNavigate('/events')}
+                className="text-xs font-medium text-[var(--accent-text)] hover:underline"
+              >
+                {t.modules.dashboards.viewAll}
+              </button>
+            }
+          />
           {data.managedEvents.length === 0 ? (
             <EmptyState
               icon={<CalendarDays className="h-5 w-5" />}
               title={t.status.empty}
               description={t.modules.dashboards.noEvents}
+              action={
+                <Button size="sm" onClick={() => onNavigate('/events')}>
+                  Create Event
+                </Button>
+              }
             />
           ) : (
             <ul className="divide-y divide-[var(--border-subtle)]">
@@ -292,9 +340,13 @@ export function OrganizerDashboardView({ onNavigate }: OrganizerDashboardViewPro
                 <li key={ev.id} className="px-5 py-4 hover:bg-[var(--bg-surface-hover)]">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/events')}
+                        className="text-left text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-text)]"
+                      >
                         {localize(ev.title, ev.titleTe)}
-                      </h3>
+                      </button>
                       <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                         {ev.community ? localize(ev.community.name, ev.community.nameTe) : '—'} ·{' '}
                         {ev.location}

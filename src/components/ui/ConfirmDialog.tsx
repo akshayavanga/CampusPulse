@@ -46,7 +46,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="text-sm leading-relaxed text-slate-600">{description}</p>
+      <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{description}</p>
     </Modal>
   );
 }

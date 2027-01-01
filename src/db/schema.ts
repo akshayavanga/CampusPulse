@@ -70,10 +70,18 @@ export const auditActionEnum = pgEnum('audit_action', [
   'event.attendance_marked',
   'community.created',
   'community.updated',
+  'community.approved',
+  'community.rejected',
   'team.created',
   'team.closed',
   'document.uploaded',
   'document.deleted',
+]);
+
+export const communityApprovalStatusEnum = pgEnum('community_approval_status', [
+  'pending',
+  'approved',
+  'rejected',
 ]);
 
 // Phase 2B additive enums (9 new enums)
@@ -230,12 +238,19 @@ export const communities = pgTable(
     facultyAdvisorId: integer('faculty_advisor_id').references(() => users.id, {
       onDelete: 'restrict',
     }),
+    approvalStatus: communityApprovalStatusEnum('approval_status').notNull().default('approved'),
+    reviewedById: integer('reviewed_by_id').references(() => users.id, {
+      onDelete: 'restrict',
+    }),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    reviewNote: text('review_note'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index('idx_communities_category').on(table.category),
     index('idx_communities_created_by').on(table.createdById),
+    index('idx_communities_approval_status').on(table.approvalStatus, table.isActive),
     index('idx_communities_faculty_advisor')
       .on(table.facultyAdvisorId)
       .where(sql`${table.facultyAdvisorId} IS NOT NULL`),
@@ -250,6 +265,43 @@ export const communities = pgTable(
     check(
       'chk_communities_te_bounds',
       sql`(${table.nameTe} IS NULL OR char_length(${table.nameTe}) <= 160) AND (${table.descriptionTe} IS NULL OR char_length(${table.descriptionTe}) <= 2500)`,
+    ),
+    check(
+      'chk_communities_review_note_length',
+      sql`${table.reviewNote} IS NULL OR char_length(${table.reviewNote}) <= 500`,
+    ),
+  ],
+);
+
+export const communityPosts = pgTable(
+  'community_posts',
+  {
+    id: serial('id').primaryKey(),
+    communityId: integer('community_id')
+      .notNull()
+      .references(() => communities.id, { onDelete: 'cascade' }),
+    authorId: integer('author_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    title: text('title').notNull(),
+    titleTe: text('title_te'),
+    body: text('body').notNull(),
+    bodyTe: text('body_te'),
+    isPinned: boolean('is_pinned').notNull().default(false),
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('idx_community_posts_community_feed').on(
+      table.communityId,
+      table.archivedAt,
+      table.isPinned.desc(),
+      table.createdAt.desc(),
+    ),
+    check(
+      'chk_community_posts_text_bounds',
+      sql`${table.title} = btrim(${table.title}) AND char_length(${table.title}) BETWEEN 3 AND 160 AND (${table.titleTe} IS NULL OR char_length(${table.titleTe}) <= 220) AND char_length(btrim(${table.body})) BETWEEN 5 AND 5000 AND (${table.bodyTe} IS NULL OR char_length(${table.bodyTe}) <= 6000)`,
     ),
   ],
 );

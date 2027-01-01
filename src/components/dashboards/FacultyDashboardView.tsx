@@ -6,10 +6,16 @@ import {
   Megaphone,
   RefreshCw,
   ShieldAlert,
+  Users,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useI18n } from '../../i18n/I18nContext.tsx';
-import { ApiClientError, fetchFacultyDashboard } from '../../services/api.ts';
+import {
+  ApiClientError,
+  fetchCommunities,
+  fetchFacultyDashboard,
+  type CommunityItem,
+} from '../../services/api.ts';
 import type { FacultyDashboardResponse } from '../../types/api.ts';
 import { formatDateTime } from '../../utils/format.ts';
 import { Button } from '../ui/Button.tsx';
@@ -30,6 +36,7 @@ export function FacultyDashboardView({ onNavigate }: FacultyDashboardViewProps) 
   const [deptInput, setDeptInput] = useState('');
   const [appliedDept, setAppliedDept] = useState<string | undefined>(undefined);
   const [data, setData] = useState<FacultyDashboardResponse | null>(null);
+  const [pendingClubs, setPendingClubs] = useState<CommunityItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
@@ -42,8 +49,12 @@ export function FacultyDashboardView({ onNavigate }: FacultyDashboardViewProps) 
     setErrorStatus(null);
     setErrorCode(undefined);
     try {
-      const res = await fetchFacultyDashboard(token, isAdmin ? appliedDept : undefined);
+      const [res, clubsRes] = await Promise.all([
+        fetchFacultyDashboard(token, isAdmin ? appliedDept : undefined),
+        fetchCommunities(token, { approvalStatus: 'pending', pageSize: 5 }).catch(() => null),
+      ]);
       setData(res);
+      setPendingClubs(clubsRes?.communities ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : t.status.error);
       if (err instanceof ApiClientError) {
@@ -106,10 +117,13 @@ export function FacultyDashboardView({ onNavigate }: FacultyDashboardViewProps) 
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="animate-cp-fade-in space-y-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-sm)] sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+            Faculty Oversight
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             {t.modules.dashboards.facultyTitle}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -161,6 +175,25 @@ export function FacultyDashboardView({ onNavigate }: FacultyDashboardViewProps) 
           </Button>
         </div>
       </div>
+
+      {pendingClubs.length > 0 && (
+        <section className="flex flex-col gap-3 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4 text-[var(--warning-text)] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2.5 text-xs">
+            <Users className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+              <p className="font-semibold">
+                {pendingClubs.length} club {pendingClubs.length === 1 ? 'proposal' : 'proposals'} awaiting review
+              </p>
+              <p className="mt-0.5 opacity-85">
+                {pendingClubs.map((c) => c.name).join(', ')}
+              </p>
+            </div>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => onNavigate('/communities')}>
+            Review Proposals
+          </Button>
+        </section>
+      )}
 
       {!isAdmin && !data.departmentAssigned && (
         <div
@@ -399,6 +432,22 @@ export function FacultyDashboardView({ onNavigate }: FacultyDashboardViewProps) 
             leftIcon={<ShieldAlert className="h-3.5 w-3.5" />}
           >
             {t.modules.dashboards.openAlerts}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onNavigate('/communities')}
+            leftIcon={<Users className="h-3.5 w-3.5" />}
+          >
+            Review Clubs
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onNavigate('/events')}
+            leftIcon={<CalendarDays className="h-3.5 w-3.5" />}
+          >
+            Oversee Events
           </Button>
         </div>
       </Card>

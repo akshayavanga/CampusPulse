@@ -11,6 +11,10 @@ https://campuspulse-lsgr.onrender.com
 
 - Vanga Akshaya
 - Mareedu Yashaswin Gandhi
+
+**Hackathon:** DEV DUEL (Elan & nVision × Lambda, IIT Hyderabad)  
+**Theme:** *Beyond the Group Chat — replacing the campus workflows that run on WhatsApp groups and Google Forms*
+
 ---
 
 ## Key Features
@@ -200,7 +204,7 @@ All scripts defined in `package.json`:
 
 ```text
 campuspulse/
-├── drizzle/                      # Versioned additive SQL migrations (0001–0003)
+├── drizzle/                      # Versioned additive SQL migrations (0000–0003)
 ├── server/                       # Express REST API backend
 │   ├── app.ts                    # Express app, security headers, no-store cache rules
 │   ├── config/env.ts             # Zod-validated server environment config
@@ -262,3 +266,15 @@ campuspulse/
   Verify `SQL_ADMIN_USER` owns the target database (`ALTER DATABASE campuspulse_dev OWNER TO ai_studio_migrator;`).
 - **Two PostgreSQL versions installed locally (e.g., 15 and 18):**
   Explicitly set `SQL_PORT` in `.env` to match your target PostgreSQL instance.
+
+---
+
+## AI Usage Disclosure
+
+In accordance with the **DEV DUEL** hackathon rules, we disclose that AI coding assistants (Google AI Studio / Antigravity) were used during development to assist with:
+
+- Code scaffolding, TypeScript type definitions, and Drizzle ORM schema structuring.
+- UI/UX layout polishing, light/dark theme tokens, and English/Telugu (`EN` / `తెలుగు`) translation drafting.
+- Debugging PostgreSQL connectivity, Render deployment configuration, and README documentation.
+
+All architecture decisions, database setup, security reviews, testing, and deployment verification were performed and understood by **Team Strawhats** (Vanga Akshaya and Mareedu Yashaswin Gandhi).

@@ -1,209 +1,256 @@
-CampusPulse
-CampusPulse is a full-stack college community, communication, and campus management platform built with React, TypeScript, Express.js, Drizzle ORM, and PostgreSQL.
-It provides role-scoped dashboards, announcements, time-bound smart notices, emergency alerts with acknowledgement tracking, notification history, bilingual English/Telugu (`EN` / `తెలుగు`) UI support, light/dark/system themes, immutable audit logging, and PostgreSQL-backed session authentication.
-Live Demo
-https://campuspulse-lsgr.onrender.com
-Health check: https://campuspulse-lsgr.onrender.com/api/health
-Team Strawhats
-Vanga Akshaya
-Mareedu Yashaswin Gandhi
-Hackathon: DEV DUEL (Elan & nVision × Lambda, IIT Hyderabad)  
-Theme: Beyond the Group Chat — replacing the campus workflows that run on WhatsApp groups and Google Forms
+# CampusPulse
+### Beyond the Group Chat — A Unified Campus Workflow Platform
+
+CampusPulse is a full-stack campus management and community platform designed to connect students, organizers, faculty and administrators through a centralized digital environment.
+
+It aims to replace scattered WhatsApp groups, Google Forms and spreadsheets with structured campus communication and workflows.
+
+**Live Website:** https://campuspulse-lsgr.onrender.com  
+**GitHub Repository:** https://github.com/akshayavanga/CampusPulse
+
 ---
-Key Features
-Role-Based Dashboards: Dedicated home views for Student, Organizer, Faculty, and Administrator accounts.
-Announcements: Department- and graduation-year-targeted campus announcements with pinning, scheduling (`publishedAt`), read tracking, EN/TE fields, search/filtering, and archiving.
-Smart Notices: Time-bound notices with priority levels, targeting (department, graduation year, role), expiry handling, pinning, optional acknowledgement tracking, and archiving.
-Emergency Alerts: Severity-ranked safety broadcasts (`low`, `medium`, `high`, `critical`), global active alert banner, acknowledgement status (`acknowledged`, `safe`, `need_help`), resolution workflow, and department compliance tracking.
-Notification History & Archives: Per-user notification inbox with unread counters, read/mark-all-read, archive/restore, and visibility-aware 20-second polling with bounded backoff.
-Account, Profile & Session Security: Registration, credential login, password change, active session listing, single-session and other-sessions revocation, and one-time administrator bootstrap (`ADMIN_BOOTSTRAP_KEY`).
-Administration & Governance: User management (search, role updates, activation/deactivation, session revocation) and append-only audit log inspection.
-Bilingual & Themeable UI: Full English (`EN`) and Telugu (`తెలుగు`) localization with `Plus Jakarta Sans` + `Noto Sans Telugu`, plus persistent Light / Dark / System theming (`localStorage['campuspulse_theme']`) and responsive desktop/tablet/mobile navigation.
-Foundation Diagnostics: Public `/overview`, `/schema`, and `/architecture` pages for live API health and PostgreSQL schema inspection.
----
-Communities and Clubs
-Submit a community or club registration request
-Administrators approve or reject requests
-Community posts
-Events
-Dashboards show a summary of events and registrations from database records.
-Teams and Documents
-Dedicated areas support campus collaboration workflows.
----
-User Roles
-Role	Access & Capabilities
-Student	Student Dashboard, scoped Announcements, Smart Notices, Emergency Alerts (acknowledge), Notifications, Profile, Password & Sessions.
-Organizer	Organizer Dashboard (managed communities, events, registrations & capacity summaries), Student Dashboard, plus scoped communications, Profile, and Security.
-Faculty	Faculty Dashboard (department-scoped summaries & compliance), publish/manage department-scoped Announcements, Smart Notices, and Emergency Alerts, plus Notifications, Profile, and Security.
-Administrator	Campus-wide Administrator Dashboard, access to all role dashboards, User Management (`/admin/users`), immutable Audit History (`/admin/audit-logs`), and full communication management.
-> Public registration always assigns the **Student** role. Public Administrator registration is disabled; the first administrator is initialized once via the server-side `ADMIN_BOOTSTRAP_KEY`.
----
-Technology Stack
-Frontend: React 19, TypeScript, Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`), Lucide React
-Backend: Node.js, Express 4, Zod 4, Multer, CORS, `dotenv`, `tsx`
-Database & ORM: PostgreSQL (verified with PostgreSQL 18), `pg`, Drizzle ORM (`drizzle-orm`), Drizzle Kit (`drizzle-kit`)
-Fonts: `Plus Jakarta Sans`, `Noto Sans Telugu`, `IBM Plex Mono`
----
-Prerequisites
-Node.js (tested with `v24.20.0`)
-npm (tested with `11.19.0`; `bun.lock` is also present if using Bun)
-PostgreSQL (tested with PostgreSQL 18.7; `psql` CLI for applying SQL migrations)
----
-Installation
+
+## Problem Statement
+
+Campus activities often depend on multiple messaging groups, separate forms and spreadsheets. This creates challenges such as:
+
+- Important announcements getting lost in conversations.
+- Difficulty managing club and community registrations.
+- Fragmented communication between students, organizers and faculty.
+- Lack of centralized administrative oversight.
+- Difficulty organizing and tracking campus activities.
+
+CampusPulse addresses these challenges through a unified campus platform.
+
+## Proposed Solution
+
+CampusPulse provides a centralized, role-based platform where users can access campus information and workflows according to their responsibilities.
+
+It brings campus communities, announcements, notices and administrative workflows into one application.
+
+## Key Features
+
+- **Role-Based Dashboards:** Dedicated dashboards for Students, Organizers, Faculty and Administrators.
+- **Community and Club Management:** Community registration and administrator approval/rejection workflows.
+- **Community Posts:** Structured communication within communities.
+- **Announcements:** Centralized campus announcements.
+- **Notices:** Organized campus notices and updates.
+- **Alerts and Notifications:** In-app notification features.
+- **Team Management:** Collaboration-oriented team management.
+- **Document Management:** Organized document-related functionality.
+- **User Profiles:** Account and profile management.
+- **Audit History:** Administrative audit records for supported actions.
+- **Security:** Authentication, session management and role-based access control.
+- **Language Support:** English and Telugu.
+- **Theme Support:** Light, Dark and System modes.
+- **Responsive UI:** Interface designed for desktop and mobile screens.
+
+## User Roles
+
+| Role | Responsibilities |
+|---|---|
+| Student | Access campus information, announcements and available communities. |
+| Organizer | Manage assigned community and campus activity workflows. |
+| Faculty | Access faculty-oriented dashboard and campus information. |
+| Administrator | Manage platform administration and review community registration requests. |
+
+**Note:** Public administrator registration is disabled. Administrators must sign in using an existing administrator account.
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Styling | Tailwind CSS v4 |
+| Backend | Node.js, Express, TypeScript |
+| Database | PostgreSQL |
+| ORM | Drizzle ORM |
+| Validation | Zod |
+| Deployment | Render |
+
+## System Architecture
+
+```text
+             Users
+               |
+               v
+     React + TypeScript Frontend
+               |
+               v
+       Express REST API
+               |
+               v
+          Drizzle ORM
+               |
+               v
+        PostgreSQL Database
 ```
-git clone <your-repo-url>
-cd campuspulse
+
+The frontend communicates with the backend through API endpoints. The backend handles application logic, validation, authentication and database operations.
+
+## Database Migrations
+
+CampusPulse uses versioned SQL migrations to manage database changes.
+
+| Migration | Description |
+|---|---|
+| `0000_phase0_baseline.sql` | Baseline database schema |
+| `0001_phase1_auth.sql` | Authentication and sessions |
+| `0002_phase2a_safety_audit_profiles.sql` | Safety, audit and profile functionality |
+| `0003_dev_duel_modules.sql` | Additional campus modules |
+| `0004_communities_approval_and_posts.sql` | Community approval workflow and posts |
+
+Apply migrations in the documented order using the migration instructions and database configuration included in the repository.
+
+**Important:** Follow migration-specific instructions for enum changes. Do not run enum alterations inside a transaction when the migration specifies otherwise.
+
+## Installation and Local Setup
+
+### Prerequisites
+
+- Node.js
+- npm
+- PostgreSQL
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/akshayavanga/CampusPulse.git
+cd CampusPulse
+```
+
+### 2. Install dependencies
+
+```bash
 npm install
 ```
-> **Note:** Use standard `npm install` (no `--force` or `--legacy-peer-deps`). Root `esbuild` is pinned to `^0.28.0` for compatibility with Vite 8 and `tsx`, while `drizzle-kit` keeps its own nested `esbuild` version.
----
-Environment Configuration
-Copy the included template and populate it with your local values:
-```
-cp .env.example .env
-```
-On Windows PowerShell:
-```
-Copy-Item .env.example .env
-```
-Variables defined in `.env.example`:
-Variable	Required	Description
-`NODE_ENV`	Yes	Runtime mode (`development`, `production`, or `test`).
-`PORT`	Yes	HTTP port for the Express server (default: `3000`).
-`CORS_ORIGIN`	Optional	Comma-separated allowed origins for production/custom origins.
-`APP_URL`	Optional	Public application URL if deployed behind a host environment.
-`SQL_HOST`	Yes	PostgreSQL hostname (e.g., `127.0.0.1`).
-`SQL_PORT`	Optional	PostgreSQL port (supported by `src/db/index.ts`; defaults to `5432` when omitted).
-`SQL_DB_NAME`	Yes	Target PostgreSQL database name (e.g., `campuspulse_dev`).
-`SQL_USER`	Yes	Least-privilege runtime PostgreSQL role (e.g., `ai_studio_app_user`).
-`SQL_PASSWORD`	Yes	Password for `SQL_USER`.
-`SQL_ADMIN_USER`	For migrations / `drizzle-kit`	Database owner/migration role (e.g., `ai_studio_migrator`).
-`SQL_ADMIN_PASSWORD`	For migrations / `drizzle-kit`	Password for `SQL_ADMIN_USER`.
-`ADMIN_BOOTSTRAP_KEY`	For first-admin setup	Server-only random secret (`>= 32` chars). Locks permanently after the first admin is created.
-`SESSION_TTL_HOURS`	Optional	Session lifetime in hours (`1`–`720`, default: `24`).
-`GEMINI_API_KEY`	Optional	Server-side AI integration key (if used).
-> **Never prefix database credentials or secrets with `VITE_`.** All secrets stay strictly inside the Node.js server process.
----
-PostgreSQL Database Setup
-Create a dedicated empty database with separate migration/owner and least-privilege runtime roles (run as PostgreSQL superuser `postgres` in `psql` or pgAdmin):
-```
-CREATE ROLE ai_studio_migrator WITH LOGIN PASSWORD '<STRONG_MIGRATOR_PASSWORD>';
-CREATE ROLE ai_studio_app_user WITH LOGIN PASSWORD '<STRONG_RUNTIME_PASSWORD>';
 
-CREATE DATABASE campuspulse_dev OWNER ai_studio_migrator;
-GRANT CONNECT ON DATABASE campuspulse_dev TO ai_studio_app_user;
+### 3. Configure environment variables
+
+Create a `.env` file in the project root and configure it using your local PostgreSQL credentials.
+
+Example configuration:
+
+```env
+NODE_ENV=development
+PORT=3000
+
+SQL_HOST=127.0.0.1
+SQL_DB_NAME=campuspulse_dev
+SQL_USER=your_postgres_username
+SQL_PASSWORD=your_postgres_password
+
+SQL_ADMIN_USER=your_migration_username
+SQL_ADMIN_PASSWORD=your_migration_password
+
+APP_URL=http://localhost:3000
+CORS_ORIGIN=http://localhost:3000
+
+SESSION_TTL_HOURS=24
 ```
-(Optionally tighten `public` schema creation privileges so only the owner can run DDL:)
-```
-REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-REVOKE CREATE ON SCHEMA public FROM ai_studio_app_user;
-```
----
-Database Migrations
-This repository contains 3 additive SQL migration files in `drizzle/`:
-`drizzle/0001_phase1_auth.sql` — Extends `user_role` with `'faculty'`, adds `users.last_login_at`, creates `sessions` and `auth_bootstrap_state`.
-`drizzle/0002_phase2a_safety_audit_profiles.sql` — Transactional migration creating `schema_migrations`, `audit_action` enum, profile columns on `users`, validation `CHECK` constraints, append-only `audit_logs` table with owner-owned immutability triggers, and `updated_at` triggers.
-`drizzle/0003_dev_duel_modules.sql` — One-time guarded additive migration extending `audit_action`, creating 9 new enums, adding bilingual/targeting/attendance columns, creating 12 Phase 2B tables (`announcements`, `announcement_reads`, `notices`, `notice_acknowledgements`, `emergency_alerts`, `alert_acknowledgements`, `project_teams`, `team_members`, `team_applications`, `documents`, `document_blobs`, `notifications`), attaching `updated_at` triggers, and granting least-privilege runtime access to `ai_studio_app_user`.
-Important Notes
-There is no `0000` baseline SQL file in `drizzle/`. `0001_phase1_auth.sql` expects the 5 core baseline tables (`users`, `communities`, `memberships`, `activities`, `registrations`) and 4 base enums (`user_role`, `membership_role`, `activity_status`, `registration_status`) from `src/db/schema.ts` to exist first.
-Run all migrations as the owner/migration role (`SQL_ADMIN_USER`), never as `ai_studio_app_user` (migrations `0002` and `0003` explicitly abort if executed as `ai_studio_app_user`).
-Do NOT use `psql -1` / `--single-transaction` for `0003_dev_duel_modules.sql`, because `ALTER TYPE ... ADD VALUE IF NOT EXISTS` statements must commit outside `BEGIN ... COMMIT`.
-Execution order (after baseline tables exist):
-```
-psql -h 127.0.0.1 -p 5432 -U <SQL_ADMIN_USER> -d campuspulse_dev -v ON_ERROR_STOP=1 -f drizzle/0001_phase1_auth.sql
-psql -h 127.0.0.1 -p 5432 -U <SQL_ADMIN_USER> -d campuspulse_dev -v ON_ERROR_STOP=1 -f drizzle/0002_phase2a_safety_audit_profiles.sql
-psql -h 127.0.0.1 -p 5432 -U <SQL_ADMIN_USER> -d campuspulse_dev -v ON_ERROR_STOP=1 -f drizzle/0003_dev_duel_modules.sql
-```
-On local PostgreSQL (without Cloud SQL's `pg_read_all_data`/`pg_write_all_data`), ensure `ai_studio_app_user` also has `USAGE` on schema `public`, CRUD grants on the 6 pre-`0002` tables (`users`, `sessions`, `communities`, `memberships`, `activities`, `registrations`) + their serial sequences, and `SELECT, INSERT` on `auth_bootstrap_state`.
----
-Running the Application
-Development
-Starts the Express API with Vite middleware (`http://localhost:3000`):
-```
+
+Configure any additional variables required by the project's environment validation schema.
+
+**Security:** Never commit `.env` files, database passwords, administrator credentials or private API keys to GitHub.
+
+### 4. Set up the database
+
+- Create the PostgreSQL database.
+- Configure the runtime and migration credentials.
+- Apply the SQL migrations in the correct order.
+- Verify that the required database tables are available.
+
+Refer to the repository's migration files and configuration for the exact database setup.
+
+### 5. Start the development server
+
+```bash
 npm run dev
 ```
-Production Build & Start
+
+Open the application at:
+
+```text
+http://localhost:3000
 ```
+
+### 6. Build for production
+
+```bash
 npm run build
 ```
-Then start the server in production mode (serves the built SPA from `dist/` and the REST API from `server.ts`):
-```
-# macOS / Linux
-NODE_ENV=production npm start
 
-# Windows PowerShell
-$env:NODE_ENV="production"; npm start
+### 7. Run TypeScript checks
+
+```bash
+npm run lint
 ```
+
+## Testing
+
+The project includes unit and integration tests to verify important application functionality.
+
+Run the available test scripts defined in `package.json`.
+
+## Live Deployment
+
+CampusPulse is deployed using Render.
+
+**Application:** https://campuspulse-lsgr.onrender.com
+
+**Health Check:** https://campuspulse-lsgr.onrender.com/api/health
+
+The production application uses a connected PostgreSQL database.
+
+## Security Practices
+
+- Role-based access control.
+- Password hashing using scrypt.
+- Opaque session tokens with database-stored token digests.
+- Environment-based secret management.
+- Input and environment validation.
+- Restricted administrator registration.
+- Administrative audit records for supported actions.
+
+## AI Usage Disclosure
+
+AI tools were used as development assistance during the creation and refinement of CampusPulse.
+
+The tools included:
+
+- **ChatGPT:** Used for brainstorming, problem analysis, technical guidance, documentation, debugging assistance and report preparation.
+- **Google Gemini:** Used for development assistance, exploring implementation approaches and refining project ideas.
+- **Antigravity:** Used to assist with code development, frontend refinement, debugging and development verification.
+
+AI assistance supported parts of the development process, including UI/UX improvements, troubleshooting, code suggestions and documentation.
+
+The team reviewed and integrated the project changes, configured the application and database, tested functionality and handled deployment.
+
+AI tools were used as supporting tools; they did not replace the team's responsibility for the project implementation and final submission.
+
+## Future Enhancements
+
+- Enhanced club discovery and membership management.
+- More comprehensive event and attendance workflows.
+- Improved organizer and faculty tools.
+- Advanced administrative analytics.
+- Expanded automated testing.
+- Further accessibility and UI/UX improvements.
+
+## Team Strawhats
+
+**Team Members**
+
+- Vanga Akshaya
+- Mareedu Yashaswin Gandhi
+
+**Hackathon:** Dev Duel — Elan and nVision, IIT Hyderabad
+
+## Project Links
+
+- [Live CampusPulse Website](https://campuspulse-lsgr.onrender.com)
+- [GitHub Repository](https://github.com/akshayavanga/CampusPulse)
+
 ---
-Testing & Verification Commands
-All scripts defined in `package.json`:
-Command	Description
-`npm run lint`	Runs TypeScript typechecking (`tsc --noEmit`).
-`npm run test:unit`	Runs DB-free unit tests (`tests/phase2b-step1.test.ts` and `tests/phase2b-step3.test.ts`).
-`npm run build`	Builds the production frontend bundle into `dist/` (`vite build`).
-`npm run preview`	Previews the built Vite bundle locally (`vite preview`).
-`npm run test`	Runs `tests/auth.test.ts` (requires an isolated test database).
-`npm run db:generate`	Runs `drizzle-kit generate --config=src/db/drizzle.config.ts`.
-`npm run db:push`	Runs `drizzle-kit push --config=src/db/drizzle.config.ts` (uses `SQL_ADMIN_USER` / `SQL_ADMIN_PASSWORD`).
----
-Project Structure
-```
-campuspulse/
-├── drizzle/                      # Versioned additive SQL migrations (0000–0003)
-├── server/                       # Express REST API backend
-│   ├── app.ts                    # Express app, security headers, no-store cache rules
-│   ├── config/env.ts             # Zod-validated server environment config
-│   ├── controllers/              # Route handlers (auth, alerts, announcements, dashboards, health, notices, notifications, user, access)
-│   ├── db/errors.ts              # PostgreSQL error code helpers
-│   ├── middleware/               # Auth, CORS, error handler, rate limits, requestId, validation
-│   ├── routes/                   # REST route definitions mounted under /api
-│   ├── services/                 # Business logic, permissions, audit sanitizer, pure rules
-│   └── validators/               # Zod request/query/param schemas
-├── src/                          # React 19 + TypeScript + Tailwind CSS 4 frontend
-│   ├── components/
-│   │   ├── admin/                # User management & audit log views
-│   │   ├── alerts/               # Emergency alerts view & global active alert banner
-│   │   ├── announcements/        # Announcements feed & publishing modal
-│   │   ├── auth/                 # Sign In, Administrator, Register Student & Admin Setup
-│   │   ├── dashboards/           # Student, Organizer, Faculty & Admin dashboards
-│   │   ├── layout/               # Sidebar, TopBar (theme + profile menu), LanguageToggle, AccessDenied, NotFound
-│   │   ├── notices/              # Smart notices view
-│   │   ├── notifications/        # Notification history & archives
-│   │   ├── overview/             # StatusSummary, SchemaExplorer & ArchitectureMap
-│   │   ├── profile/              # Profile management view
-│   │   ├── security/             # Password change & session management
-│   │   └── ui/                   # Reusable primitives (Button, Card, StatCard, Badge, Modal, Skeleton, etc.)
-│   ├── context/                  # AuthContext & ThemeContext
-│   ├── db/                       # Drizzle config, lazy pg.Pool, and schema.ts
-│   ├── hooks/                    # Custom router & communications polling hook
-│   ├── i18n/                     # English (en.ts) & Telugu (te.ts) dictionaries & context
-│   ├── services/api.ts           # Typed frontend REST API client
-│   ├── types/api.ts              # Shared TypeScript API contracts
-│   └── utils/format.ts           # Formatting & label helpers
-├── tests/                        # Unit & integration tests (DB-free unit suites + isolated DB helpers)
-├── .env.example                  # Environment variable template (no real secrets)
-├── server.ts                     # Server entrypoint (Express + Vite dev middleware / static dist)
-├── vite.config.ts                # Vite configuration
-└── tsconfig.json                 # TypeScript configuration
-```
----
-Security Notes
-Never commit `.env`, database credentials, private keys, or generated secrets. `.gitignore` explicitly excludes `.env*` (keeping only `!.env.example`), `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.crt`, `*.zip`, `.aistudio/`, and local helper scripts.
-Opaque 256-bit Bearer session tokens are stored strictly in React memory (never `localStorage` or `sessionStorage`), and only SHA-256 token hashes are stored in PostgreSQL.
-Passwords are hashed using Node's `crypto.scrypt` with per-user random salts and timing-safe comparison.
-`public.audit_logs` is append-only at the PostgreSQL trigger layer (`BEFORE UPDATE/DELETE/TRUNCATE`).
-All sensitive `/api/*` prefixes return `Cache-Control: no-store` and `Pragma: no-cache`.
----
-Troubleshooting
-`GET /api/health` returns `503 Degraded` (`database.status: "unconfigured"`): Confirm `.env` exists in the project root with `SQL_HOST`, `SQL_DB_NAME`, `SQL_USER`, and `SQL_PASSWORD` set, then restart `npm run dev` (the server loads `.env` only at startup).
-`28P01: password authentication failed`: Verify `SQL_USER` has `LOGIN` enabled in PostgreSQL and its password matches `SQL_PASSWORD` in `.env`.
-`503 SCHEMA_MIGRATION_PENDING`: Ensure `drizzle/0003_dev_duel_modules.sql` has been applied as `SQL_ADMIN_USER` (without `--single-transaction`).
-`permission denied for schema public` when running migrations: Verify `SQL_ADMIN_USER` owns the target database (`ALTER DATABASE campuspulse_dev OWNER TO ai_studio_migrator;`).
-Two PostgreSQL versions installed locally (e.g., 15 and 18): Explicitly set `SQL_PORT` in `.env` to match your target PostgreSQL instance.
----
-AI Usage Disclosure
-In accordance with the DEV DUEL hackathon rules, we disclose that AI coding assistants (Google AI Studio / Antigravity) were used during development to assist with:
-Code scaffolding, TypeScript type definitions, and Drizzle ORM schema structuring.
-UI/UX layout polishing, light/dark theme tokens, and English/Telugu (`EN` / `తెలుగు`) translation drafting.
-Debugging PostgreSQL connectivity, Render deployment configuration, and README documentation.
-All architecture decisions, database setup, security reviews, testing, and deployment verification were performed and understood by Team Strawhats (Vanga Akshaya and Mareedu Yashaswin Gandhi).
+
+**CampusPulse — Beyond the Group Chat.**
